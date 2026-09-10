@@ -15,6 +15,10 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Device adaptation: content determines height; grids may shrink without overflow. */
+.hero-photo img { object-position: center 8%; }
+.gallery-frame img.hamilton-portrait { object-position: center 8%; }
+.race-badge.result-finished { color: #b9e9bf; background: #203426; }
+.race-badge.result-retired { color: #ffa4a8; background: #3e2023; }
 .official-socials { padding-block: 48px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: center; border-bottom: 1px solid var(--border); }
 .official-socials h2 { font-size: 2.2rem; margin: 12px 0; }
 .official-socials .eyebrow { color: #ed6a6f; }

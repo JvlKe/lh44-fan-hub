@@ -152,7 +152,11 @@ function renderSchedule() {
     const name = element('td','',race.name);name.append(element('small','',race.circuit));
     const date = element('td','',race.hasTime ? dateLabel(race.start) : race.date);
     date.append(element('small','',race.hasTime ? `${timeLabel(race.start)} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}` : 'Start time to be confirmed'));
-    const status = element('td');status.append(element('span','race-badge',isNext ? 'UP NEXT' : state === 'past' ? 'PAST EVENT' : state === 'race-window' ? 'RACE WINDOW' : state === 'unconfirmed' ? 'TIME TBC' : 'UPCOMING'));
+    const result = race.result;
+    const status = element('td');
+    const badge = element('span','race-badge',result ? result.label : isNext ? 'UP NEXT' : state === 'past' ? 'RESULT PENDING' : state === 'race-window' ? 'RACE WINDOW' : state === 'unconfirmed' ? 'TIME TBC' : 'UPCOMING');
+    if (result) { badge.title = `Lewis Hamilton · ${result.status}`;badge.classList.add(result.label.startsWith('Finished') ? 'result-finished' : 'result-retired'); }
+    status.append(badge);
     row.setAttribute('role','row');
     row.append(element('td','',race.round.padStart(2,'0')),name,date,status);
     [...row.cells].forEach((cell,index) => { cell.dataset.label = ['ROUND','GRAND PRIX','RACE START · LOCAL TIME','STATUS'][index];cell.setAttribute('role','cell'); });
@@ -191,6 +195,7 @@ async function loadSchedule() {
     if (!validSchedule(data)) throw new Error('Invalid calendar');
     schedule = data;storage.set('schedule',data);
     $('scheduleStatus').textContent = data.stale ? `Saved calendar from ${dateLabel(data.fetchedAt)}. Live source unavailable.` : `Calendar checked ${dateLabel(data.fetchedAt)}, ${timeLabel(data.fetchedAt)} · Your local timezone`;
+    $('scheduleStatus').textContent += !data.resultsAvailable ? ' · Hamilton’s results are temporarily unavailable.' : data.resultsStale ? ` · Results saved ${dateLabel(data.resultsFetchedAt)}.` : ' · Race results: Lewis Hamilton';
   } catch {
     const cache = storage.get('schedule',null);
     if (!schedule && validSchedule(cache)) schedule = cache;
@@ -217,6 +222,7 @@ function displayPhoto(index) {
 photos.forEach((photo,index) => {
   const button = element('button','gallery-frame');button.type = 'button';button.setAttribute('aria-label',`View ${photo.title}`);
   const image = element('img');image.src = photo.image;image.alt = photo.alt;image.loading = 'lazy';image.width = 600;image.height = 400;
+  if (index === 1) image.classList.add('hamilton-portrait');
   const caption = element('span');const label = element('span');label.append(element('small','',photo.year),document.createTextNode(photo.title));caption.append(label,element('span','','↗'));
   button.append(image,caption);button.addEventListener('click',()=>{displayPhoto(index);$('photoDialog').showModal();document.body.classList.add('dialog-open');});$('galleryGrid').append(button);
   const credit = element('div','credit-entry');credit.append(externalLink(photo.source,'',`${photo.title} ↗`),element('small','',`Photo: ${photo.author} · cropped for layout`),externalLink(photo.licenseUrl,'',photo.license));$('creditsList').append(credit);
