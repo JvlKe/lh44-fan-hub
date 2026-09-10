@@ -20,8 +20,7 @@ Open the local URL printed by the server. Opening index.html directly will not r
 - Current-season race calendar from Jolpica F1, local timezone dates and countdown.
 - Refresh checks every 15 minutes while the page is open; source caching and clearly labelled offline copies.
 - Search, source filters and saved updates stored only in this browser.
-- X timeline and Facebook Page embeds loaded on request, with permanent direct links.
-- Instagram profile link. There is no automatic Instagram feed and no scraping.
+- A compact official-socials directory near the footer links to Instagram, X and Facebook. No social widgets, platform SDKs or paid social APIs are loaded.
 - Gallery lightbox with keyboard navigation, attribution and license links.
 - Local fan note; no form data is sent anywhere.
 
@@ -33,7 +32,7 @@ Targets current Chrome, Edge, Firefox and Safari, including iOS Safari and Andro
 
 ## Free integration limits
 
-No paid API or API key is used. Public feeds may change, be rate limited or become unavailable. Embeds depend on platform availability, cookies, region and login state. X embeds are not a guarantee of an always-current timeline. Refresh is periodic, not an instant cross-platform mirror. Hosting is subject to the selected provider's free limits; this project does not subscribe to a paid service.
+No paid API or API key is used. Public feeds may change, be rate limited or become unavailable. YouTube and news refresh periodically; Instagram, X and Facebook are direct profile links, not synced feeds. Hosting is subject to the selected provider's free limits; this project does not subscribe to a paid service.
 
 The backend permits only three fixed source URLs and never accepts a user-supplied proxy URL. Feed markup is parsed as data, and titles are rendered with textContent. BBC content is limited to linked headlines. Upstream responses are cached for 15 minutes; server stale fallback is capped at 24 hours. Browser offline copies are dated and are not presented as live.
 
@@ -51,8 +50,6 @@ The build bundles an ES-module Cloudflare Worker at `dist/server/index.js` with 
 - [Lewis Hamilton YouTube Atom feed](https://www.youtube.com/feeds/videos.xml?channel_id=UCHl4MB8UalGLUydbWdBzG1Q)
 - [BBC Sport F1 RSS](https://feeds.bbci.co.uk/sport/formula1/rss.xml)
 - [Jolpica F1](https://jolpi.ca/ergast/)
-- [X official embed instructions](https://help.x.com/en/using-x/embed-x-feed)
-- [Facebook Page plugin](https://developers.facebook.com/docs/plugins/page-plugin/)
 
 Photos are from Wikimedia Commons: the 2025 Suzuka Ferrari portrait and FP1 photograph by Liauzh (CC BY-SA 4.0); the 2014 Chinese Grand Prix podium photo by Drew Bates (CC BY 2.0). The site credits dialog provides original file and license URLs. Displayed crops and the portrait colour treatment are indicated; adaptations of the BY-SA photographs remain under CC BY-SA 4.0. These licenses apply to the photographs, not as an endorsement of the fan site.
 

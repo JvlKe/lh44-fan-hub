@@ -15,6 +15,15 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Device adaptation: content determines height; grids may shrink without overflow. */
+.official-socials { padding-block: 48px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: center; border-bottom: 1px solid var(--border); }
+.official-socials h2 { font-size: 2.2rem; margin: 12px 0; }
+.official-socials .eyebrow { color: #ed6a6f; }
+.official-social-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.official-social-links a { display: flex; flex-direction: column; justify-content: center; min-height: 88px; padding: 16px; border: 1px solid var(--border); background: var(--panel); overflow-wrap: anywhere; }
+.official-social-links a:hover { border-color: var(--red); }
+.official-social-links span { font-size: .8rem; color: var(--muted); margin-top: 5px; }
+@media (max-width: 62rem) { .official-socials { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) { .official-social-links { grid-template-columns: minmax(0, 1fr); } }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { min-width: 0; }
 main, section, article, nav, form, .section-heading > *, .community-grid > *,

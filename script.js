@@ -202,25 +202,6 @@ async function loadSchedule() {
   } finally { calendarLoading = false;renderSchedule(); }
 }
 
-// Embeds are opt-in. Direct links remain available even when a platform blocks embeds.
-document.querySelectorAll('[data-embed]').forEach(button => button.addEventListener('click', () => {
-  const type = button.dataset.embed;
-  const container = $(`${type}Embed`);
-  button.disabled = true;button.textContent = 'Embed requested';
-  container.append(element('p','','If the feed is empty or asks you to sign in, open the official channel above.'));
-  if (type === 'facebook') {
-    const width = Math.max(180,Math.min(500,Math.floor(container.getBoundingClientRect().width)));
-    const frame = element('iframe');
-    const params = new URLSearchParams({ href:'https://www.facebook.com/LewisHamilton',tabs:'timeline',width:String(width),height:'500',small_header:'true',adapt_container_width:'true',hide_cover:'false',show_facepile:'false' });
-    frame.src = `https://www.facebook.com/plugins/page.php?${params}`;frame.title = 'Lewis Hamilton Facebook page';frame.width = width;frame.height = 500;frame.loading = 'lazy';container.append(frame);
-  } else {
-    const link = externalLink('https://twitter.com/LewisHamilton','twitter-timeline','View Lewis Hamilton’s posts on X');
-    link.dataset.theme = 'dark';link.dataset.height = '500';link.dataset.dnt = 'true';container.append(link);
-    const script = document.createElement('script');script.src = 'https://platform.twitter.com/widgets.js';script.async = true;
-    script.addEventListener('error', () => { button.disabled = false;button.textContent = 'Retry X timeline ↗';container.replaceChildren(element('p','','X could not load. Please try again or use the direct link.')); });
-    document.head.append(script);
-  }
-}));
 
 const photos = [
   { title:'The Ferrari chapter',year:'2025 / SUZUKA',image:'https://upload.wikimedia.org/wikipedia/commons/b/b8/2025_Japan_GP_-_Ferrari_-_Lewis_Hamilton_-_FP1.jpg',source:'https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Ferrari_-_Lewis_Hamilton_-_FP1.jpg',author:'Liauzh',license:'CC BY-SA 4.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/',alt:'Lewis Hamilton driving the Ferrari SF-25 in Japanese Grand Prix practice'},
