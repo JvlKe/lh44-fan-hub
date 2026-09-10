@@ -1,6 +1,7 @@
 node_modules/
 dist/
 *.tar.gz
+.openai/
 .env
 .env.*
 !.env.example

@@ -43,7 +43,7 @@ npm test
 npm run build
 ```
 
-The build bundles an ES-module Cloudflare Worker at `dist/server/index.js` with its HTML, CSS, JavaScript, favicon and two read-only API endpoints. The Worker exports `fetch(request, env, ctx)` and needs no database, secret or paid API. The same feed service is used locally and in production. `.openai/hosting.json` identifies the Sites project. A plain static host alone cannot serve the feed endpoints.
+The build bundles an ES-module Cloudflare Worker at `dist/server/index.js` with its HTML, CSS, JavaScript, favicon and two read-only API endpoints. The Worker exports `fetch(request, env, ctx)` and needs no database, secret or paid API. The same feed service is used locally and in production. A plain static host alone cannot serve the feed endpoints.
 
 ## Sources
 
