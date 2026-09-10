@@ -1,4 +1,4 @@
-import { raceState, countdownParts, validItem } from './shared.js';
+import { raceState, countdownParts, validItem, fetchWithTimeout } from './shared.js';
 
 const $ = id => document.getElementById(id);
 const storage = {
@@ -34,6 +34,10 @@ $('menuButton').addEventListener('click', () => {
   $('menuButton').setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
 });
 $('navMenu').addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+document.addEventListener('click', event => { if (!event.target.closest('.navbar')) closeMenu(); });
+const wideScreen = matchMedia('(min-width: 62.01rem)');
+if (wideScreen.addEventListener) wideScreen.addEventListener('change', closeMenu);
+else wideScreen.addListener(closeMenu);
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('navMenu').classList.contains('open')) { closeMenu(); $('menuButton').focus(); } });
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
@@ -107,7 +111,7 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
 $('searchInput').addEventListener('input',renderUpdates);
 
 async function getJson(path) {
-  const response = await fetch(path,{ signal: AbortSignal.timeout(15000), cache: 'no-cache' });
+  const response = await fetchWithTimeout(path, { cache: 'no-cache' });
   if (!response.ok) throw new Error('Source unavailable');
   return response.json();
 }
@@ -149,7 +153,10 @@ function renderSchedule() {
     const date = element('td','',race.hasTime ? dateLabel(race.start) : race.date);
     date.append(element('small','',race.hasTime ? `${timeLabel(race.start)} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}` : 'Start time to be confirmed'));
     const status = element('td');status.append(element('span','race-badge',isNext ? 'UP NEXT' : state === 'past' ? 'PAST EVENT' : state === 'race-window' ? 'RACE WINDOW' : state === 'unconfirmed' ? 'TIME TBC' : 'UPCOMING'));
-    row.append(element('td','',race.round.padStart(2,'0')),name,date,status);body.append(row);
+    row.setAttribute('role','row');
+    row.append(element('td','',race.round.padStart(2,'0')),name,date,status);
+    [...row.cells].forEach((cell,index) => { cell.dataset.label = ['ROUND','GRAND PRIX','RACE START · LOCAL TIME','STATUS'][index];cell.setAttribute('role','cell'); });
+    body.append(row);
   }
   updateCountdown();
 }
@@ -230,12 +237,21 @@ photos.forEach((photo,index) => {
   const button = element('button','gallery-frame');button.type = 'button';button.setAttribute('aria-label',`View ${photo.title}`);
   const image = element('img');image.src = photo.image;image.alt = photo.alt;image.loading = 'lazy';image.width = 600;image.height = 400;
   const caption = element('span');const label = element('span');label.append(element('small','',photo.year),document.createTextNode(photo.title));caption.append(label,element('span','','↗'));
-  button.append(image,caption);button.addEventListener('click',()=>{displayPhoto(index);$('photoDialog').showModal();});$('galleryGrid').append(button);
+  button.append(image,caption);button.addEventListener('click',()=>{displayPhoto(index);$('photoDialog').showModal();document.body.classList.add('dialog-open');});$('galleryGrid').append(button);
   const credit = element('div','credit-entry');credit.append(externalLink(photo.source,'',`${photo.title} ↗`),element('small','',`Photo: ${photo.author} · cropped for layout`),externalLink(photo.licenseUrl,'',photo.license));$('creditsList').append(credit);
 });
 $('prevPhoto').addEventListener('click',()=>displayPhoto(photoIndex-1));$('nextPhoto').addEventListener('click',()=>displayPhoto(photoIndex+1));
 $('photoDialog').addEventListener('keydown',event=>{if(event.key === 'ArrowLeft'){event.preventDefault();displayPhoto(photoIndex-1);}if(event.key === 'ArrowRight'){event.preventDefault();displayPhoto(photoIndex+1);}});
-$('creditsButton').addEventListener('click',()=>$('creditsDialog').showModal());
+$('creditsButton').addEventListener('click',()=>{$('creditsDialog').showModal();document.body.classList.add('dialog-open');});
+document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close',()=>document.body.classList.remove('dialog-open')));
+let swipeStart = null;
+$('dialogImage').addEventListener('touchstart',event=>{const touch=event.touches[0];swipeStart={x:touch.clientX,y:touch.clientY};},{passive:true});
+$('dialogImage').addEventListener('touchend',event=>{
+  if(!swipeStart)return;
+  const touch=event.changedTouches[0];const dx=touch.clientX-swipeStart.x;const dy=touch.clientY-swipeStart.y;
+  if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5)displayPhoto(photoIndex+(dx<0?1:-1));
+  swipeStart=null;
+},{passive:true});
 document.querySelectorAll('dialog').forEach(dialog => { dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target === dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}); });
 
 const draft = storage.get('moment',null);

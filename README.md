@@ -25,6 +25,12 @@ Open the local URL printed by the server. Opening index.html directly will not r
 - Gallery lightbox with keyboard navigation, attribution and license links.
 - Local fan note; no form data is sent anywhere.
 
+## Device support
+
+The layout adapts to small phones, landscape phones, tablets, laptops and wide monitors. Phone calendars become labelled race cards while retaining explicit table semantics for screen readers. Navigation collapses before it becomes cramped, grids shrink to a single column, controls have touch-sized targets, and form inputs stay at 16px to avoid iOS focus zoom. The gallery supports horizontal swipes as well as keyboard arrows; dialogs use the dynamic viewport height and contain scrolling. Reduced-motion preferences are respected. Feed timeouts use AbortController instead of the newer AbortSignal.timeout browser API.
+
+Targets current Chrome, Edge, Firefox and Safari, including iOS Safari and Android Chrome. Physical-device and browser-engine testing is still recommended before public portfolio release; no site can guarantee compatibility with every obsolete browser.
+
 ## Free integration limits
 
 No paid API or API key is used. Public feeds may change, be rate limited or become unavailable. Embeds depend on platform availability, cookies, region and login state. X embeds are not a guarantee of an always-current timeline. Refresh is periodic, not an instant cross-platform mirror. Hosting is subject to the selected provider's free limits; this project does not subscribe to a paid service.

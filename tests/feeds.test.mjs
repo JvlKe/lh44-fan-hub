@@ -1,11 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFeedService, parseFeed, parseSchedule } from '../lib/feeds.mjs';
-import { countdownParts, raceState, validItem } from '../shared.js';
+import { countdownParts, raceState, validItem, fetchWithTimeout } from '../shared.js';
 
 const atom = '<feed><entry><yt:videoId>lgWKWrrXvfc</yt:videoId><title>Lewis &amp; Ferrari</title><published>2026-09-01T14:28:20Z</published></entry></feed>';
 const rss = '<rss><channel><item><title><![CDATA[Hamilton <script>alert(1)</script>]]></title><link>https://www.bbc.com/sport/formula1/articles/example</link><pubDate>Wed, 09 Sep 2026 12:00:00 GMT</pubDate></item><item><title>Unsafe</title><link>javascript:alert(1)</link><pubDate>Wed, 09 Sep 2026 12:00:00 GMT</pubDate></item></channel></rss>';
 const calendar = { MRData: { RaceTable: { season:'2026', Races:[{round:'1',raceName:'Test GP',date:'2026-09-12',time:'13:00:00Z',Circuit:{circuitName:'Test circuit'}}] } } };
+
+test('portable mobile timeout aborts stalled requests without AbortSignal.timeout', async()=>{
+  let aborted = false;
+  const stalled = (url,options)=>new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>{aborted=true;reject(new Error('aborted'));}));
+  await assert.rejects(fetchWithTimeout('/api/updates',{},5,stalled),/aborted/);
+  assert.ok(aborted);
+  const result = await fetchWithTimeout('/api/updates',{},100,async()=>new Response('ok'));
+  assert.equal(await result.text(),'ok');
+});
 
 test('Atom decodes titles and constructs a valid official video URL',()=>{
   const [item] = parseFeed(atom,'youtube');assert.equal(item.title,'Lewis & Ferrari');assert.equal(item.url,'https://www.youtube.com/watch?v=lgWKWrrXvfc');assert.ok(validItem(item));

@@ -1,4 +1,10 @@
 // Shared, pure helpers: no DOM or runtime dependencies.
+export async function fetchWithTimeout(url, options = {}, timeout = 15000, fetcher = fetch) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try { return await fetcher(url, { ...options, signal: controller.signal }); }
+  finally { clearTimeout(timer); }
+}
 export function raceState(race, now = Date.now()) {
   if (!race.hasTime) return race.date < new Date(now).toISOString().slice(0, 10) ? 'past' : 'unconfirmed';
   const start = Date.parse(race.start);
